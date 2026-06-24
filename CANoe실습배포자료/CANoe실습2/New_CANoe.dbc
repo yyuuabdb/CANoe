@@ -1,0 +1,70 @@
+VERSION ""
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: Controller CANoeCAR
+
+
+BO_ 3 frmVehicleCtrl: 1 Controller
+ SG_ sigGearCtrl : 7|1@0+ (1,0) [0|1] ""  CANoeCAR
+ SG_ sigSteeringCtrl : 4|4@0- (1,0) [-7|7] ""  CANoeCAR
+ SG_ sigBrakeCtrl : 5|1@0+ (1,0) [0|1] ""  CANoeCAR
+ SG_ sigAclCtrl : 6|1@0+ (1,0) [0|1] ""  CANoeCAR
+
+BO_ 16 frmADAS: 1 CANoeCAR
+ SG_ sigSensorValue : 7|8@0+ (1,0) [0|0] ""  Controller
+
+BO_ 4 frmVehicleStatus: 4 CANoeCAR
+ SG_ sigGearStatus : 14|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ sigSteeringStatus : 11|4@0- (1,0) [-7|8] ""  Controller
+ SG_ sigBrakeStatus : 12|1@0+ (1,0) [0|1] ""  Controller
+ SG_ sigAclStatus : 13|1@0+ (1,0) [0|1] ""  Controller
+ SG_ sigCarSpeed : 7|8@0+ (1,0) [0|255] ""  Controller
+
+BO_ 27 frmLampStatus: 1 CANoeCAR
+ SG_ sigRearLamp : 5|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ sigLamp_02 : 6|1@0+ (1,0) [0|1] ""  Controller
+ SG_ sigLamp_01 : 7|1@0+ (1,0) [0|1] ""  Controller
+
+BO_ 26 frmLampCtrl: 1 Controller
+ SG_ sigLampCtrl_02 : 6|1@0+ (1,0) [0|1] ""  CANoeCAR
+ SG_ sigLampCtrl_01 : 7|1@0+ (1,0) [0|1] ""  CANoeCAR
+
+
+
+BA_DEF_  "MultiplexExtEnabled" ENUM  "No","Yes";
+BA_DEF_  "BusType" STRING ;
+BA_DEF_DEF_  "MultiplexExtEnabled" "No";
+BA_DEF_DEF_  "BusType" "CAN";
+

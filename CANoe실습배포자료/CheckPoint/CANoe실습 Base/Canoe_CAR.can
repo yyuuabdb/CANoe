@@ -1,0 +1,160 @@
+﻿/*@!Encoding:65001*/
+includes
+{
+  
+}
+
+variables
+{
+  message frmVehicleStatus msgVehicleStatus;
+  message frmVehicleCtrl msgVehicleCtrl;
+  message frmLampStatus msgLampStatus;
+  message frmLampCtrl msgLampCtrl;
+  message frmADAS msgADAS;
+  msTimer ADASTimer; // Timer to send the message periodically
+  msTimer LampTimer;
+  msTimer VehicleTimer;
+  int speed = 0;
+  int gear = 0; //0 : D  1 : R
+}
+
+on start
+{
+    // Initialize the timer to trigger every 10 milliseconds (0.01 seconds)
+  setTimerCyclic(VehicleTimer, 10);
+  setTimerCyclic(LampTimer, 30);
+  setTimerCyclic(ADASTimer, 20);
+}
+
+on timer VehicleTimer
+{
+  msgVehicleStatus.sigBrakeStatus = sysGetVariableInt(sysvar::CAR::varBrake);
+  msgVehicleStatus.sigGearStatus = sysGetVariableInt(sysvar::CAR::varGear);
+  msgVehicleStatus.sigAclStatus = sysGetVariableInt(sysvar::CAR::varAccel);
+  msgVehicleStatus.sigSteeringStatus = sysGetVariableInt(sysvar::CAR::varSteering);
+  msgVehicleStatus.sigCarSpeed = sysGetVariableInt(sysvar::CAR::varSpeed);
+  output(msgVehicleStatus);
+}
+
+
+on timer ADASTimer
+{
+  msgADAS.sigSensorValue = sysGetVariableInt(sysvar::CAR::varSensor);
+  output(msgADAS);
+}
+
+
+on timer LampTimer
+{
+  msgLampStatus.sigLamp_01 = sysGetVariableInt(sysvar::CAR::varLampLeft);
+  if (sysGetVariableInt(sysvar::CAR::varLampRight) == 7) {
+    msgLampStatus.sigLamp_02 = 1;
+  }
+  else {
+    msgLampStatus.sigLamp_02 = 0;
+  }
+  msgLampStatus.sigRearLamp = sysGetVariableInt(sysvar::CAR::varRearLight);
+  output(msgLampStatus);
+}
+
+on message frmLampCtrl
+{
+  sysSetVariableInt(sysvar::CAR::varLampLeft, this.sigLampCtrl_01);
+  
+  //라이트 위치 맞추기 위한 코드
+  if(this.sigLampCtrl_02 == 1) {
+    sysSetVariableInt(sysvar::CAR::varLampRight, 7);
+  }
+  else {
+    sysSetVariableInt(sysvar::CAR::varLampRight, this.sigLampCtrl_02);
+  }
+}
+
+on message frmVehicleCtrl
+{
+  //조향
+  sysSetVariableInt(sysvar::CAR::varSteering, this.sigSteeringCtrl);
+  
+  //긴급 브레이크 
+  if(this.sigBrakeCtrl) {
+    speed = 0;
+    sysSetVariableInt(sysvar::CAR::varSpeed, 0);  
+    sysSetVariableInt(sysvar::CAR::varRearLight, 1);
+  }
+  else {
+    //전진
+    if(this.sigGearCtrl == 0) {
+      if(this.sigAclCtrl == 1) {
+        //속도가 +일때
+        if(gear == 0) {
+          sysSetVariableInt(sysvar::CAR::varAccel, 0);  
+          if(speed < 250) speed += 10;
+        }
+        //속도가 -일때
+        else {
+          speed -= 10;
+          if(speed == 0) {
+            gear = 0;
+          }
+        }
+      sysSetVariableInt(sysvar::CAR::varSpeed, speed);    
+      }
+    }
+    //후진
+    else {
+      if(this.sigAclCtrl == 1) {
+        //속도가 -일때
+        if(gear == 1) {
+          if(speed < 250) speed += 10;
+        }
+        else {
+          //속도가 +일때
+          if(speed == 0) {
+            speed += 10;
+            gear = 1;
+          }
+          else {
+            speed -= 10;
+            if(speed == 0) {
+              gear = 1;
+            }
+          }
+        }
+        sysSetVariableInt(sysvar::CAR::varSpeed, speed);
+      }
+    }
+    //acl
+    if(speed != 0){
+      sysSetVariableInt(sysvar::CAR::varAccel, 1);
+    }
+    else{
+      sysSetVariableInt(sysvar::CAR::varAccel, 0);
+    }
+      
+    //Gear R
+    if(gear == 1) {
+      sysSetVariableInt(sysvar::CAR::varGear, 1);
+      sysSetVariableString(sysvar::CAR::varGearText, "R");
+      sysSetVariableInt(sysvar::CAR::varRearLight, 1);
+    }
+    //Gear D
+    else {
+      sysSetVariableInt(sysvar::CAR::varGear, 0);
+      sysSetVariableString(sysvar::CAR::varGearText, "D");
+      sysSetVariableInt(sysvar::CAR::varRearLight, 0);
+    }
+  }
+ 
+}
+
+on sysvar sysvar::CAR::varSensor
+{
+  if(sysGetVariableInt(sysvar::CAR::varSensor) <= 30) {
+    sysSetVariableString(sysvar::CAR::alarm, "too close");
+  }
+  else
+  {
+    sysSetVariableString(sysvar::CAR::alarm, "safe");
+  }
+}
+

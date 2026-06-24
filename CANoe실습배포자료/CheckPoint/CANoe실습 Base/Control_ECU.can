@@ -1,0 +1,84 @@
+﻿/*@!Encoding:65001*/
+includes
+{
+  
+}
+
+variables
+{
+  message frmVehicleCtrl msgVehicleCtl;
+  message frmADAS msgADAS;
+  message frmLampCtrl msgLamp;
+  int Lamp1 = 0;
+  int Lamp2 = 0;
+}
+
+on start
+{
+    // Initialize the timer to trigger every 100 milliseconds (0.1 seconds)
+
+}
+
+on message frmADAS
+{
+  if(this.sigSensorValue <= 30) {
+    msgVehicleCtl.sigBrakeCtrl = 1;
+    output(msgVehicleCtl);
+  }
+}
+
+
+
+// 전진, 파워트레인 Acl
+on key 'w'
+{
+  msgVehicleCtl.sigBrakeCtrl = 0;
+  msgVehicleCtl.sigAclCtrl = 1;
+  msgVehicleCtl.sigGearCtrl = 0;
+  output(msgVehicleCtl);
+}
+
+// 후진, 파워트레인 Brake
+on key 's'
+{
+  msgVehicleCtl.sigBrakeCtrl = 0;
+  msgVehicleCtl.sigAclCtrl = 1;
+  msgVehicleCtl.sigGearCtrl = 1;
+  output(msgVehicleCtl);
+}
+
+// 좌측 조향 Steering
+on key 'a'
+{
+  if(msgVehicleCtl.sigSteeringCtrl != -7) {
+    msgVehicleCtl.sigSteeringCtrl--;
+  }
+  msgVehicleCtl.sigAclCtrl = 0;
+  output(msgVehicleCtl);
+}
+
+// 우측 조향 Steering
+on key 'd'
+{
+  if(msgVehicleCtl.sigSteeringCtrl != 7) {
+    msgVehicleCtl.sigSteeringCtrl++;
+  }
+  msgVehicleCtl.sigAclCtrl = 0;
+  output(msgVehicleCtl);
+}
+
+// 좌측 깜빡이
+on key 'q'
+{
+  Lamp1 ^= 1;
+  msgLamp.sigLampCtrl_01 = Lamp1;
+  output(msgLamp);
+}
+
+// 우측 깜빡이
+on key 'e'
+{
+  Lamp2 ^= 1;
+  msgLamp.sigLampCtrl_02 = Lamp2;
+  output(msgLamp);
+}

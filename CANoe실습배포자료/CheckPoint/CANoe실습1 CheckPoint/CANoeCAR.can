@@ -1,0 +1,54 @@
+﻿/*@!Encoding:65001*/
+includes
+{
+  
+}
+
+variables
+{
+  message 0x04 msgVehicleStatus;
+  message 0x1B msgLampStatus;
+  message 0x10 msgADAS;
+  msTimer ADASTimer; // Timer to send the message periodically
+  msTimer LampTimer;
+  msTimer VehicleTimer;
+}
+
+on start
+{
+    // Initialize the timer to trigger every 1000 milliseconds (0.01 seconds)
+  setTimerCyclic(VehicleTimer, 1000);
+  setTimerCyclic(LampTimer, 3000);
+  setTimerCyclic(ADASTimer, 2000);
+  msgLampStatus.byte(0) = 0xC0;
+  msgADAS.byte(0) = 0xAA;
+  msgVehicleStatus.byte(0) = 0xFF;
+  msgVehicleStatus.byte(1) = 0x7F;
+}
+
+on timer VehicleTimer
+{
+  msgVehicleStatus.dlc = 2;
+  msgVehicleStatus.byte(0) ^= 0xFF;
+  msgVehicleStatus.byte(1) ^= 0x7F;
+  output(msgVehicleStatus);
+}
+
+
+on timer ADASTimer
+{
+  msgADAS.dlc = 1;
+  msgADAS.byte(0) ^= 0xFF;
+  output(msgADAS);
+}
+
+
+on timer LampTimer
+{
+  msgLampStatus.dlc = 1;
+  msgLampStatus.byte(0) ^= 0xC0;
+  output(msgLampStatus);
+}
+
+
+
